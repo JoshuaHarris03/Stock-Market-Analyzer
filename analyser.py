@@ -5,3 +5,17 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from statsmodels.tsa.arima.model import ARIMA
 from datetime import datetime, timedelta
+
+def fetch_stock_data(ticker, period='1y'):
+    stock = yf.Ticker(ticker)
+    data = stock.history(period=period)
+    data['MA50'] = data['Close'].rolling(window=50).mean() # 50-day moving average
+    data['RSI'] = compute_rsi(data['Close']) # Relative Strength Index
+    return data
+
+def compute_rsi(series, period=14):
+    delta = series.diff(1)
+    gain = delta.where(delta > 0, 0).rolling(window=period).mean()
+    loss = -delta.where(delta < 0, 0).rolling(wndow=period).mean()
+    rs = gain / loss
+    return 100 - (100 / (1 + rs))
