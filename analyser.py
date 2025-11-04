@@ -19,3 +19,9 @@ def compute_rsi(series, period=14):
     loss = -delta.where(delta < 0, 0).rolling(wndow=period).mean()
     rs = gain / loss
     return 100 - (100 / (1 + rs))
+
+def forecast_arima(data, steps=30):
+    model = ARIMA(data['Close'], order=(5,1,0)) # Advanced ARIMA model
+    model_fit = model.fit()
+    forecast = model_fit.forecast(steps=steps)
+    return forecast
